@@ -392,7 +392,7 @@ nav.steps{background:color-mix(in srgb,var(--hk-base) 80%,transparent)!important
 </style>
 </head>
 <body>
-<!--suite-nav--><nav class="suite" aria-label="RTEÜ Nefroloji uygulamaları"><span class="suite-org">RTEÜ Nefroloji</span><ul class="suite-apps"><li><a href="https://karadr79.github.io/nefro-kons/" style="--suite-c:#A9BCD3" aria-current="page"><span class="sl">Konsültasyon</span><span class="ss">Konsültasyon</span></a></li><li><a href="https://karadr79.github.io/NefroHesapAraclar/" style="--suite-c:#46BDD0"><span class="sl">Hesap araçları</span><span class="ss">Hesap</span></a></li><li><a href="https://karadr79.github.io/KBHRehberi/" style="--suite-c:#7FB0E0"><span class="sl">KBH Rehberi</span><span class="ss">KBH</span></a></li><li><a href="https://karadr79.github.io/NakilRehberi/" style="--suite-c:#C7A6E8"><span class="sl">Nakil Rehberi</span><span class="ss">Nakil</span></a></li><li><a href="https://karadr79.github.io/KlinikBeslenme/" style="--suite-c:#5DBE8F"><span class="sl">Klinik beslenme</span><span class="ss">Beslenme</span></a></li><li><a href="https://karadr79.github.io/SemiyolojiRehberi/" style="--suite-c:#F2A93B"><span class="sl">Semiyoloji (Dönem 4)</span><span class="ss">Semiyoloji</span></a></li></ul></nav><!--/suite-nav-->
+<!--suite-nav--><nav class="suite" aria-label="RTEÜ Nefroloji uygulamaları"><span class="suite-org">RTEÜ Nefroloji</span><ul class="suite-apps"><li><a href="https://karadr79.github.io/nefro-kons/" style="--suite-c:#A9BCD3" aria-current="page"><span class="sl">Konsültasyon</span><span class="ss">Konsültasyon</span></a></li><li><a href="https://karadr79.github.io/nefro-kons/#kitap" style="--suite-c:#E8C468" data-book><span class="sl">Konsültasyon kitabı</span><span class="ss">Kitap</span></a></li><li><a href="https://karadr79.github.io/NefroHesapAraclar/" style="--suite-c:#46BDD0"><span class="sl">Hesap araçları</span><span class="ss">Hesap</span></a></li><li><a href="https://karadr79.github.io/KBHRehberi/" style="--suite-c:#7FB0E0"><span class="sl">KBH Rehberi</span><span class="ss">KBH</span></a></li><li><a href="https://karadr79.github.io/NakilRehberi/" style="--suite-c:#C7A6E8"><span class="sl">Nakil Rehberi</span><span class="ss">Nakil</span></a></li><li><a href="https://karadr79.github.io/KlinikBeslenme/" style="--suite-c:#5DBE8F"><span class="sl">Klinik beslenme</span><span class="ss">Beslenme</span></a></li><li><a href="https://karadr79.github.io/SemiyolojiRehberi/" style="--suite-c:#F2A93B"><span class="sl">Semiyoloji (Dönem 4)</span><span class="ss">Semiyoloji</span></a></li></ul></nav><!--/suite-nav-->
 
 
 <div class="wrap">
@@ -987,6 +987,10 @@ document.getElementById('btnNut').addEventListener('click',()=>{
 });
 document.addEventListener('click',e=>{ const k=e.target.closest('button.kref[data-card]'); if(k){ e.preventDefault(); kvCard(k.dataset.card); return; }
   const bk=e.target.closest('#btnBook,[data-book]'); if(bk){ e.preventDefault(); kvIndex(); } });
+// Diğer uygulamalardan el kitabına doğrudan geçiş: #kitap (dizin) veya #kitap:<kart-id>
+function kvFromHash(){ const m=/^#kitap(?::([\w-]+))?$/.exec(location.hash); if(!m) return;
+  history.replaceState(null,'',location.pathname+location.search); if(m[1]) kvCard(m[1]); else kvIndex(); }
+kvFromHash(); window.addEventListener('hashchange',kvFromHash);
 // ---- modül özeti (HBYS ve WhatsApp için)
 function shortNote(){
   const {K,R,I}=renderCalcs(); const iz=MODE==='iz'; const L=[];
@@ -1465,8 +1469,9 @@ refresh();
       });
       setInterval(()=>reg.update().catch(()=>{}), 60*60*1000);
     }).catch(()=>{});
-    let reloaded=false;
-    navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(reloaded) return; reloaded=true; location.reload(); });
+    // ilk kurulumda (önceden denetleyici yokken) yenileme yapılmaz; aksi halde #kitap bağlantısı ve forma girilenler kaybolur
+    let reloaded=false; const hadController=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(reloaded||!hadController) return; reloaded=true; location.reload(); });
   }
 })();
 </script>
